@@ -27,3 +27,11 @@ Tek na odobrenoj instalaciji pokrenite `php artisan ecosync:test-mail` i proveri
 ## Jezik poruka
 
 Faza 3 čuva preferred_locale na novim prijavama/usvajanjima i locale na svakom outbox događaju. Worker eksplicitno primenjuje jezik teksta i URL-a, nezavisno od trenutnog web zahteva. Retry koristi originalni jezik poruke. Administratorske poruke su srpske. Stare email veze ostaju kompatibilne; tokeni nisu promenjeni.
+
+## Jedan inbox za svu odlaznu poštu
+
+Na zahtev korisnika 29.11.2026. administrativni primalac je promenjen u deployment .env, a ECOSYNC_MAIL_REDIRECT_TO usmerava SVU odlaznu poštu u isti inbox. Implementacija koristi standardni Laravel mail.to / alwaysTo, uključujući queue i Notifications; To se zamenjuje, a Cc/Bcc uklanjaju. Verifikacione veze, pristup staratelja, potvrde škola i reset lozinke takođe idu u centralni inbox, pa izvorni korisnici ne dobijaju svoje veze dok je override uključen.
+
+Prazan ECOSYNC_MAIL_REDIRECT_TO vraća redovno slanje primaocima; ECOSYNC_NOTIFICATION_EMAIL i dalje određuje inbox za administrativne poruke. Posle izmene uraditi config:clear/config:cache i restartovati dugotrajne queue worker-e. Testovi prisilno gase deployment override i koriste array/fakes, uz zasebnu proveru globalnog preusmeravanja i reset poruke.
+
+Trenutni log mailer ne isporučuje stvarnu poštu. Za produkcijsku isporuku podesiti SMTP servis, odgovarajući host/port/TLS, SMTP kredencijale i dozvoljenog pošiljaoca. Lozinka aplikacionog administratora nije SMTP lozinka. Ne koristiti DB pristupne podatke za SMTP.

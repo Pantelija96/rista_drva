@@ -1,3 +1,4 @@
+@include('partials.brand-email')
 <h1>Nova prijava škole</h1>
 <p>{{ __('public.school_2') }} {{ $application->school_name }}</p>
 <p>Kontakt osoba: {{ $application->contact_person }}</p>

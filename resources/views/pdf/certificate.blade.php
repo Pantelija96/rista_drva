@@ -2,7 +2,7 @@
 @section('title', __('certificates.heading'))
 @section('document')
 <div class="sheet {{ mb_strlen($guardian.$species.$scientific.$school)>230 ? 'compact' : '' }}">
-<div class="brand"><img src="{{ $brandImage }}" alt=""><div class="brand-name">EcoSync</div><div class="initiative">Zelena diploma</div></div>
+<div class="brand"><img class="{{ $brandOfficial ? 'official-logo' : '' }}" src="{{ $brandImage }}" alt="">@unless($brandOfficial)<div class="brand-name">EcoSync</div>@endunless<div class="initiative">Zelena diploma</div></div>
 <h1>{{ __('certificates.heading') }}</h1>
 <p class="statement">{{ __('certificates.statement') }}</p>
 <div class="tree-id">{{ $identifier }}</div><div class="species">{{ $species }} @if($scientific)<br><em class="small">{{ $scientific }}</em>@endif</div>

@@ -81,3 +81,15 @@ Nove prijave/usvajanja čuvaju jezik primaoca. Već kreirana email poruka pri re
 Usvajanja sada imaju pregled reference, uslova i preuzimanje PDF sertifikata na srpskom/engleskom. Potrebni su aktivno usvajanje, potvrđen email, odobrenje i objavljeno stablo. Završetkom usvajanja prestaje mogućnost novog preuzimanja aktivnog sertifikata. Prikaz imena prati saglasnost staratelja, bez emaila i telefona.
 
 Na stablima su QR pregled, SVG preuzimanje i PDF oznaka za štampu; oba jezika su u pregledu. Neobjavljena stabla nemaju te akcije. Pre fizičke štampe proverite javni APP_URL i skenirajte probni primerak. Detalji i lifecycle ograničenja: CERTIFICATES_AND_QR.md.
+
+## Zvanični brending
+
+Ne koristiti dm logo ili njegove imitacije u javnim resursima, galerijama i drugim materijalima. Zvanična izjava o podršci prikazuje se puna, jednom u footeru i na oba jezika na srpskom do dostavljanja odobrenog English teksta. S2D2 kredit je odvojen. Logo EcoSync ne menjati improvizacijom: odobren resurs se centralno uključuje kroz ECOSYNC_LOGO_PATH. Detalji su u BRANDING_REQUIREMENTS.md.
+
+## Priprema administratora i unos sadnica — 29.11.2026.
+
+Traženi administrator je dodat u postojeću bazu; lozinka se čuva kao hash, bez zapisivanja u seeder ili dokumentaciju. Postojeći administratori i domenski podaci ostaju sačuvani. Prijava je /admin/login.
+
+Za stvarne sadnice: prvo uneti/proveriti vrstu drveta, školu i generaciju kada su poznate; po potrebi napraviti grupu sa zvaničnim ukupnim brojem, pa registrovati pojedinačna stabla i povezati ih sa grupom. Koordinate uneti isključivo kada su potvrđene. Objavljivanje/status usvajanja bira administrator. Masovni unos pravi pojedinačne zapise uz postojeće provere odnosa i broja grupe; ne unositi izmišljene lokacije. Galerija, statistike, zahtevi, usvajanja i nega ostaju u odgovarajućim resursima.
+
+Sve poruke su po zahtevu centralizovane na traženi administratorski inbox, uključujući verifikacije i reset; detalji i ograničenje log mailera su u MAIL_SETUP.md.

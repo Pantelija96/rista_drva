@@ -35,3 +35,10 @@ html{scroll-behavior:smooth;scroll-padding-top:110px}body.ngo-site{font-family:A
 #header .ngo-header-language {align-items:center;border-left:1px solid #d5dfd4;padding-left:20px;}
 #header .ngo-header-language a {font-size:13px;text-decoration:none;}
 @media(max-width:991.98px){#header .ngo-header-right{gap:0;}}
+
+.ngo-brand-image {display:block;width:auto;max-width:220px;max-height:65px;object-fit:contain;}
+.ngo-funding-statement {margin-top:40px;padding-top:26px;border-top:1px solid #8da58e55;}
+#footer .ngo-funding-statement h2 {font-size:14px;letter-spacing:0;color:#e9efdf;}
+#footer .ngo-funding-statement p {font-size:14px;line-height:1.8;color:#e0e9dc;max-width:1100px;margin:0;}
+#footer .ngo-digital-credit a {display:inline;}
+@media(max-width:575px){.ngo-brand-image{max-width:190px;max-height:55px;}.ngo-funding-statement{margin-top:28px;}}

@@ -57,3 +57,8 @@ document.querySelectorAll('[data-locale-switch]').forEach(link => {
         if (publicFormDirty && !confirm(document.body.dataset.draftWarning)) event.preventDefault();
     });
 });
+
+if (location.hash === '#adopt-modal') {
+    const adoptionDialog = document.getElementById('adopt-modal');
+    if (adoptionDialog && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(adoptionDialog).show();
+}

@@ -22,7 +22,7 @@ class PublicMapData
             ->select(['id', 'name', 'slug', 'city', 'municipality', 'latitude', 'longitude'])->orderBy('id')->limit(2000)->get();
 
         $groups = TreeGroup::published()->whereNotNull('latitude')->whereNotNull('longitude')
-            ->with(['school:id,name,city,municipality', 'generation:id,graduation_year'])
+            ->with(['school:id,name,slug,city,municipality', 'generation:id,graduation_year'])
             ->when($school, fn ($q) => $q->where('school_id', $school->id))
             ->when($generationId, fn ($q) => $q->where('school_generation_id', $generationId))
             ->when($group, fn ($q) => $q->whereKey($group->id))->when($tree, fn ($q) => $q->whereRaw('1=0'))
@@ -33,7 +33,7 @@ class PublicMapData
         $groups = $groups->orderBy('id')->limit(2000)->get();
 
         $trees = Tree::published()->whereNotNull('latitude')->whereNotNull('longitude')
-            ->with(['species:id,common_name,translations', 'school:id,name,city,municipality', 'generation:id,graduation_year', 'reservedAdoption:id,tree_id,reserved_tree_id,status,reservation_expires_at,guardian_name,public_display_preference'])
+            ->with(['species:id,common_name,scientific_name,translations', 'school:id,name,slug,city,municipality', 'generation:id,school_id,graduation_year', 'group:id,name,slug,translations', 'reservedAdoption:id,tree_id,reserved_tree_id,status,reservation_expires_at,guardian_name,public_display_preference'])
             ->when($school, fn ($q) => $q->where('school_id', $school->id))
             ->when($generationId, fn ($q) => $q->where('school_generation_id', $generationId))
             ->when($tree, fn ($q) => $q->whereKey($tree->id))->when($group, fn ($q) => $q->where('tree_group_id', $group->id))
@@ -42,7 +42,7 @@ class PublicMapData
             ->when(($filters['species_id'] ?? null), fn ($q, $id) => $q->where('tree_species_id', $id))
             ->when(($filters['adoption_status'] ?? null), fn ($q, $status) => $q->adoptionStatus($status))
             ->when(($filters['search'] ?? null), fn ($q, $search) => $q->where(fn ($t) => $t->where('title', 'like', '%'.$search.'%')->orWhere('public_identifier', 'like', '%'.$search.'%')->orWhereHas('species', fn ($s) => $s->where('common_name', 'like', '%'.$search.'%'))->orWhereHas('school', fn ($s) => $s->where('name', 'like', '%'.$search.'%')->orWhere('city', 'like', '%'.$search.'%')->orWhere('municipality', 'like', '%'.$search.'%'))))
-            ->select(['id', 'public_identifier', 'tree_species_id', 'school_id', 'school_generation_id', 'tree_group_id', 'title', 'translations', 'latitude', 'longitude', 'adoption_status', 'planted_at']);
+            ->select(['id', 'public_identifier', 'tree_species_id', 'school_id', 'school_generation_id', 'tree_group_id', 'title', 'translations', 'latitude', 'longitude', 'adoption_status', 'planted_at', 'description', 'physical_condition', 'featured_image_path']);
         $this->relationships($trees, $filters);
         $trees = $trees->orderBy('id')->limit(5000)->get();
 
@@ -55,7 +55,7 @@ class PublicMapData
             ])->all(),
             ...$groups->map(fn ($g) => [
                 'id' => 'group-'.$g->id, 'identifier' => $g->slug, 'type' => 'group', 'title' => $g->localized('name'),
-                'subtitle' => 'Prijavljeno ukupno: '.($g->declared_tree_count ?? 'nije potvrđeno').'; pojedinačno registrovano: '.$g->trees_count.($g->school ? ' · '.$g->school->name : ''),
+                'subtitle' => __('public.declared_total').' '.($g->declared_tree_count ?? __('public.not_confirmed_2')).'; '.__('public.individually_registered').' '.$g->trees_count.($g->school ? ' · '.$g->school->name : ''),
                 'lat' => $g->latitude, 'lng' => $g->longitude, 'url' => route('groups.show', $g->slug),
                 'declared_tree_count' => $g->declared_tree_count, 'registered_tree_count' => $g->trees_count,
                 'school_id' => $g->school_id, 'school_name' => $g->school?->name, 'city' => $g->school?->city, 'municipality' => $g->school?->municipality,
@@ -69,6 +69,16 @@ class PublicMapData
                 'school_id' => $t->school_id, 'school_name' => $t->school?->name, 'city' => $t->school?->city, 'municipality' => $t->school?->municipality,
                 'graduation_year' => $t->generation?->graduation_year, 'species_id' => $t->tree_species_id, 'species' => $t->species->localized('common_name'),
                 'planted_at' => $t->planted_at?->format('Y-m-d'),
+                'description' => \Illuminate\Support\Str::limit($t->localized('description') ?? '', 600),
+                'scientific_name' => $t->species->scientific_name,
+                'physical_condition' => \App\Support\PublicText::label(\App\Support\DomainRules::CONDITION[$t->physical_condition]),
+                'image_url' => $t->featured_image_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($t->featured_image_path) : null,
+                'school_url' => $t->school ? route('schools.show', $t->school->slug) : null,
+                'generation_url' => $t->generation && $t->school ? route('generations.show', [$t->school->slug, $t->generation]) : null,
+                'group_name' => $t->group?->localized('name'),
+                'group_url' => $t->group ? route('groups.show', $t->group->slug) : null,
+                'adoption_url' => $t->effectiveAdoptionStatus() === 'available' ? route('trees.show', $t->public_identifier).'#adopt-modal' : null,
+
             ])->all(),
         ];
     }

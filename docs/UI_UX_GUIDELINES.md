@@ -25,3 +25,9 @@ Prikažite izbor modela, prijavu škole, EcoSync pregled, dogovor o sadnji i uč
 ## Pregled objave
 
 Prazne mape, galerije i istorija nege daju jasne poruke. Slike imaju alt tekst; urednik može uneti engleski prevod. Javna nega ima odvojen odobren tekst i pojedinačno odobrene slike. Pre objave proverite oba jezika na desktopu i mobilnom prikazu, kontrast, fokus, čitljivost i tekstualna imena kontrola.
+
+## Obnovljeni originalni map UI i brending
+
+Izvorna frontend arhiva definiše kompoziciju map interfejsa: široka pretraga/status, krem bočna lista i velika kartica sa slikom. Dodatni stvarni filteri usklađeni su sa tim stilom i sklopivi na mobilnom. Kartica se zatvara eksplicitnim kontrolama, vraća fokus i ne gubi se pri običnom zoom-u. CTA ide na postojeći bezbedni profilni obrazac.
+
+Za finansijsku podršku koristiti samo puni odobreni tekst iz branding kataloga, jednom u footeru, isti na oba jezika do odobrenog prevoda. Bez dm logotipa ili kratkih promotivnih zamena. S2D2 je odvojen kredit. Centralna zamena EcoSync logotipa opisana je u BRANDING_REQUIREMENTS.md; privremena oznaka ostaje dok resurs ne stigne.

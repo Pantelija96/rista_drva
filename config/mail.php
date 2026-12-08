@@ -16,6 +16,12 @@ return [
 
     'default' => env('MAIL_MAILER', 'log'),
 
+    // Explicit single-recipient routing, including queued and notification mail.
+    'to' => env('ECOSYNC_MAIL_REDIRECT_TO') ? [
+        'address' => env('ECOSYNC_MAIL_REDIRECT_TO'),
+        'name' => env('ECOSYNC_NOTIFICATION_NAME', 'EcoSync'),
+    ] : null,
+
     /*
     |--------------------------------------------------------------------------
     | Mailer Configurations

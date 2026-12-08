@@ -42,6 +42,74 @@ function detailContent(record) {
     return content;
 }
 
+function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined && text !== null) node.textContent = text;
+    return node;
+}
+
+function safeLink(url, text, className) {
+    if (!url) return null;
+    try {
+        const parsed = new URL(url, location.href);
+        if (parsed.origin !== location.origin || !['http:', 'https:'].includes(parsed.protocol)) return null;
+        const link = element('a', className, text); link.href = parsed.href;
+        return link;
+    } catch { return null; }
+}
+
+function recordStatus(record, labels) {
+    if (!['tree', 'adopted'].includes(record.type)) return labels[record.type] || '';
+    return labels[record.adoption_status === 'adopted' ? 'adopted' : record.adoption_status === 'available' ? 'available' : 'unavailable'];
+}
+
+function renderSelection(preview, record, labels, close) {
+    const dismiss = element('button', 'ngo-detail-close'); dismiss.type = 'button';
+    dismiss.setAttribute('aria-label', labels.close); dismiss.title = labels.close;
+    const icon = element('i', 'fas fa-xmark'); icon.setAttribute('aria-hidden', 'true'); dismiss.append(icon);
+    dismiss.addEventListener('click', close);
+    const row = element('div', 'row g-4 align-items-center');
+    const visual = element('div', 'col-lg-5');
+    const isTree = ['tree', 'adopted'].includes(record.type);
+    const imageLink = safeLink(record.image_url, '');
+    if (imageLink) {
+        const image = element('img'); image.src = imageLink.href; image.alt = record.title; image.loading = 'lazy';
+        visual.append(image);
+    } else {
+        const placeholder = element('div', 'ngo-detail-photo-placeholder');
+        const symbol = element('i', `fas fa-${symbols[record.type] || 'leaf'}`); symbol.setAttribute('aria-hidden', 'true');
+        placeholder.append(symbol, element('span', '', isTree ? labels.no_image : labels[record.type])); visual.append(placeholder);
+    }
+    const copy = element('div', 'col-lg-7 ngo-detail-copy');
+    copy.append(element('p', 'ngo-eyebrow', `${labels[isTree ? 'tree' : record.type] || ''} / ${record.identifier}`));
+    copy.append(element('h2', '', record.title));
+    const badge = element('span', `ngo-status${record.adoption_status === 'adopted' ? ' is-adopted' : ''}`, recordStatus(record, labels));
+    copy.append(badge);
+    if (record.scientific_name) copy.append(element('p', 'ngo-small mt-3', record.scientific_name));
+    if (record.description) copy.append(element('p', 'mt-3', record.description));
+    const metadata = element('dl', 'mt-3');
+    const add = (label, value, url = null) => {
+        if (value === null || value === undefined || value === '') return;
+        const dt = element('dt', '', label), dd = element('dd');
+        dd.append(safeLink(url, String(value)) || document.createTextNode(String(value))); metadata.append(dt, dd);
+    };
+    add(labels.location, [record.city, record.municipality].filter((v, i, a) => v && a.indexOf(v) === i).join(' · '));
+    add(labels.coordinates, `${Number(record.lat).toFixed(6)}, ${Number(record.lng).toFixed(6)}`);
+    if (isTree) add(labels.planted, record.planted_at || labels.unknown);
+    add(labels.school, record.school_name, record.school_url);
+    add(labels.generation, record.graduation_year, record.generation_url);
+    add(labels.group, record.group_name, record.group_url);
+    add(labels.guardian, record.guardian);
+    add(labels.condition, record.physical_condition);
+    copy.append(metadata);
+    const actions = element('div', 'ngo-actions');
+    const adopt = safeLink(record.adoption_url, labels.adopt, 'btn btn-primary ngo-btn');
+    if (adopt && record.adoption_status === 'available') actions.append(adopt);
+    const profile = safeLink(record.url, labels.profile, 'ngo-text-link'); if (profile) actions.append(profile);
+    copy.append(actions); row.append(visual, copy); preview.replaceChildren(dismiss, row); preview.hidden = false;
+}
+
 function addAttribution(map, settings) {
     // Required OSM attribution stays visible even when a provider label is customized.
     const osm = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
@@ -93,13 +161,9 @@ async function initialize(container, state) {
         const markers = data.filter(record => validPosition(record.lat, record.lng) && settings.categories.includes(record.type)).map(record => {
             const marker = L.marker([record.lat, record.lng], { icon: markerIcon(record.type), title: record.title, alt: record.title, keyboard: true });
             marker.bindPopup(() => detailContent(record));
-            marker.on('click', () => {
-                const preview = container.querySelector('[data-map-preview]');
-                preview.replaceChildren(detailContent(record)); preview.hidden = false;
-            });
             return { record, marker };
         });
-        setupFilters(container, map, layer, markers);
+        setupFilters(container, map, layer, markers, settings.labels);
         if (settings.fitToMarkers && markers.length) {
             map.fitBounds(L.latLngBounds(markers.map(entry => entry.marker.getLatLng())), { padding: [25, 25], maxZoom: Math.min(settings.maxZoom, 16) });
         }
@@ -140,12 +204,44 @@ function setupPicker(container, state) {
     update(root.dataset.latitude || null, root.dataset.longitude || null, true);
 }
 
-function setupFilters(container, map, layer, markers) {
+function setupFilters(container, map, layer, markers, labels) {
     const controls = [...container.querySelectorAll('[data-map-filter]')];
     const search = container.querySelector('[data-map-search]');
     const links = container.querySelector('[data-map-links]');
     const status = container.querySelector('[data-map-status]');
     const preview = container.querySelector('[data-map-preview]');
+    const moreFilters = container.querySelector('.ngo-map-more');
+    if (moreFilters) moreFilters.open = !matchMedia('(max-width:575px)').matches;
+    let selected = null;
+    let selectedOpener = null;
+    const selectionLink = container.querySelector('[data-map-selection-link]');
+    const markSelection = () => {
+        links.querySelectorAll('[data-record-id]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.recordId === selected)));
+        markers.forEach(({record, marker}) => {
+            const target = marker.getElement();
+            target?.classList.toggle('is-selected', record.id === selected);
+            target?.setAttribute('aria-pressed', String(record.id === selected));
+        });
+    };
+    const clearSelection = (restoreFocus = false) => {
+        const focusTarget = selectedOpener?.isConnected ? selectedOpener : links.querySelector(`[data-record-id="${CSS.escape(selected || '')}"]`) || search;
+        selected = null; preview.hidden = true; preview.replaceChildren(); map.closePopup();
+        if (selectionLink) selectionLink.hidden = true;
+        markSelection();
+        if (restoreFocus) focusTarget?.focus({preventScroll:true});
+    };
+    const select = (entry, scroll = true, opener = null) => {
+        selected = entry.record.id; selectedOpener = opener || entry.marker.getElement();
+        renderSelection(preview, entry.record, labels, () => clearSelection(true));
+        if (selectionLink) selectionLink.hidden = false;
+        markSelection();
+        if (scroll) {
+            preview.scrollIntoView({behavior: 'instant', block: 'nearest'});
+            preview.focus({preventScroll:true});
+        }
+    };
+    markers.forEach(entry => entry.marker.on('click', () => select(entry)));
+    const normalize = value => String(value || '').toLocaleLowerCase(en ? 'en' : 'sr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','dj');
     const options = {
         city: record => [record.city, record.municipality].filter(Boolean).map(value => [value, value]),
         school_id: record => record.school_id ? [[record.school_id, `${record.school_name} — ${record.city || ''}`]] : [],
@@ -160,9 +256,9 @@ function setupFilters(container, map, layer, markers) {
     });
     function refresh(fit = false) {
         const filters = Object.fromEntries(controls.map(control => [control.dataset.mapFilter, control.value]));
-        const term = (search?.value || '').toLocaleLowerCase(en ? 'en' : 'sr');
+        const term = normalize(search?.value).trim();
         const filtered = markers.filter(({ record }) => {
-            if (!`${record.title} ${record.subtitle}`.toLocaleLowerCase(en ? 'en' : 'sr').includes(term)) return false;
+            if (!normalize(`${record.title} ${record.subtitle} ${record.city || ''} ${record.species || ''} ${record.identifier}`).includes(term)) return false;
             if (filters.category && (filters.category === 'tree' ? !['tree', 'adopted'].includes(record.type) : record.type !== filters.category)) return false;
             if (filters.city && record.city !== filters.city && record.municipality !== filters.city) return false;
             if (filters.graduation_year && !(record.graduation_years || [record.graduation_year]).map(String).includes(filters.graduation_year)) return false;
@@ -179,10 +275,31 @@ function setupFilters(container, map, layer, markers) {
             ? !detailed || !individualGroupIds.has(record.id)
             : !record.group_id || !groupIds.has(record.group_id) || detailed);
         layer.clearLayers(); layer.addLayers ? layer.addLayers(visible.map(entry => entry.marker)) : visible.forEach(entry => layer.addLayer(entry.marker));
-        links.replaceChildren(); preview.hidden = true;
-        filtered.forEach(({ record }) => {
-            const link = document.createElement('a'); link.href = record.url; const icon = document.createElement('i'); icon.className = `fas fa-${symbols[record.type]}`; icon.setAttribute('aria-hidden', 'true'); link.append(icon, document.createTextNode(` ${record.title}`)); links.append(link);
+        links.replaceChildren();
+        if (selected && !filtered.some(entry => entry.record.id === selected)) clearSelection();
+        filtered.forEach(entry => {
+            const {record} = entry;
+            const button = element('button', 'ngo-tree-select'); button.type = 'button'; button.dataset.recordId = record.id;
+            button.setAttribute('aria-pressed', String(record.id === selected));
+            button.append(element('strong', '', record.title), element('span', '', [record.city, record.school_name].filter(Boolean).join(' · ')));
+            const state = element('span', 'ngo-record-status');
+            const icon = element('i', `fas fa-${symbols[record.type] || 'leaf'}`); icon.setAttribute('aria-hidden', 'true');
+            state.append(icon, document.createTextNode(recordStatus(record, labels))); button.append(state);
+            button.addEventListener('click', () => {
+                map.setView(entry.marker.getLatLng(), Math.max(map.getZoom(), 16), {animate:false});
+                if (layer.zoomToShowLayer) layer.zoomToShowLayer(entry.marker, () => entry.marker.openPopup());
+                else entry.marker.openPopup();
+                select(entry, true, button);
+            });
+            links.append(button);
         });
+        const empty = container.querySelector('[data-map-empty]'); if (empty) empty.hidden = filtered.length > 0;
+        const count = container.querySelector('[data-map-count]'); if (count) count.textContent = labels.count.replace(':count', filtered.length);
+        const activeCount = controls.filter(control => control.value).length + (term ? 1 : 0);
+        const active = container.querySelector('[data-map-active]'); if (active) active.textContent = activeCount ? labels.active.replace(':count', activeCount) : '';
+        controls.forEach(control => control.classList.toggle('is-filtered', Boolean(control.value)));
+        search?.classList.toggle('is-filtered', Boolean(term));
+        markSelection();
         status.textContent = markers.length ? `${filtered.length} ${t('zapisa sa potvrđenom lokacijom. Broj zapisa nije ukupan broj posađenih stabala.', filtered.length === 1 ? 'record with a confirmed location. This is not the total number of planted trees.' : 'records with confirmed locations. This is not the total number of planted trees.')}` : t('Još nema objavljenih škola ili stabala sa potvrđenom lokacijom.', 'No published schools or trees have confirmed locations yet.');
         if (markers.length && !filtered.length) status.textContent = t('Nema potvrđenih lokacija za izabrane filtere.', 'No confirmed locations match your filters.');
         if (fit && visible.length) map.fitBounds(L.latLngBounds(visible.map(entry => entry.marker.getLatLng())), { padding: [25, 25], maxZoom: Math.min(map.getMaxZoom(), 16) });
@@ -190,8 +307,8 @@ function setupFilters(container, map, layer, markers) {
     search?.addEventListener('input', () => refresh());
     search?.addEventListener('change', () => refresh(true));
     controls.forEach(control => control.addEventListener('change', () => refresh(true)));
-    container.querySelector('[data-map-reset]')?.addEventListener('click', () => { controls.forEach(c => c.value = ''); if(search) search.value = ''; map.closePopup(); refresh(true); });
-    container.querySelector('[data-map-clear]')?.addEventListener('click', () => { map.closePopup(); preview.hidden = true; });
+    container.querySelector('[data-map-reset]')?.addEventListener('click', () => { controls.forEach(c => c.value = ''); if(search) search.value = ''; clearSelection(); refresh(true); });
+    container.querySelector('[data-map-clear]')?.addEventListener('click', () => { clearSelection(true); });
     map.on('zoomend', () => refresh());
     refresh();
 }

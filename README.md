@@ -105,4 +105,12 @@ Uputstva: [MULTILANGUAGE](docs/MULTILANGUAGE.md), [UI/UX](docs/UI_UX_GUIDELINES.
 
 Aktivna, emailom potvrđena i administrativno odobrena usvajanja imaju privatno preuzimanje dvojezičnog A4 PDF sertifikata kroz postojeću sesiju staratelja ili administraciju. Javno objavljena stabla imaju lokalno generisan QR, Filament pregled/SVG preuzimanje i PDF oznaku za štampu. Referenca koristi postojeći javni UUID; nema novih migracija. Dompdf i BaconQrCode rade lokalno, bez plaćenih API-ja.
 
-Desktop jezički izbor je u gornjem redu uz slogan; mobilni ostaje u meniju. Spoljni border početne mape uklonjen je. Primer uplatnice je podrazumevano sakriven pomoću `ECOSYNC_SHOW_PAYMENT_INSTRUCTIONS=false`, a podrška koristi punu širinu. Aktivacija, prava pristupa, prevodi i štampa: [CERTIFICATES_AND_QR](docs/CERTIFICATES_AND_QR.md). Pre štampanja QR-a obavezno podesite stvarni HTTPS APP_URL. Zvanični logo i dalje zahteva odobren resurs organizacije; koristi se postojeća biljna oznaka.
+Desktop jezički izbor je u gornjem redu uz slogan; mobilni ostaje u meniju. Spoljni border početne mape uklonjen je. Primer uplatnice je podrazumevano sakriven pomoću `ECOSYNC_SHOW_PAYMENT_INSTRUCTIONS=false`, a podrška koristi punu širinu. Aktivacija, prava pristupa, prevodi i štampa: [CERTIFICATES_AND_QR](docs/CERTIFICATES_AND_QR.md). Pre štampanja QR-a obavezno podesite stvarni HTTPS APP_URL. Zvanični logo dostavljen 29.11.2026. uključen je preko ECOSYNC_LOGO_PATH; originalni PNG je sačuvan.
+
+## Obnovljen map UI i zvanični brending
+
+Map interfejs je upoređen sa arhivom pre Laravel migracije: vraćeni su široka pretraga/status, krem bočna lista i velika kartica stabla sa slikom/metapodacima. Leaflet/OSM, svi stvarni filteri, javni podaci, usvajanje i privatnost ostaju aktivni. Mobilni dodatni filteri su sklopivi; izbor vodi do detalja. Početna mapa ostaje bez spoljnog bordera, a uplatni primer skriven.
+
+Puni klijentski odobren dm tekst prikazan je jednom u zajedničkom footeru, neizmenjen i na engleskoj verziji. Stari finansijerski blokovi su uklonjeni; dm grafika se ne koristi. S2D2 ostaje odvojena digitalna realizacija. Dostavljeni zvanični EcoSync logo podešava se kroz ECOSYNC_LOGO_PATH, bez izmišljanja novog logotipa i bez izmene baze.
+
+Detalji: [obnova mape](docs/MAP_UI_RESTORATION.md), [pravila brendinga](docs/BRANDING_REQUIREMENTS.md). Promene ne zahtevaju migraciju baze.

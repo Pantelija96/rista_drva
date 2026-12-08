@@ -38,4 +38,5 @@ a { color: #173d2c; }
 .compact .details td {padding:1.5mm 0;}
 .compact .statement {line-height:1.45;}
 .compact .qr {width:32mm;height:32mm;}
+.brand img.official-logo {width:auto;height:auto;max-width:60mm;max-height:20mm;}
 </style></head><body>@yield('document')</body></html>

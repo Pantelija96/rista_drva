@@ -47,7 +47,8 @@ final class AdoptionCertificates
             'generation' => $tree->generation?->graduation_year,
             'profileUrl' => $qr->publicUrl($tree),
             'qrImage' => 'data:image/png;base64,'.base64_encode($qr->png($tree)),
-            'brandImage' => 'data:image/svg+xml;base64,'.base64_encode(file_get_contents(public_path('assets/images/favicon.svg'))),
+            'brandImage' => \App\Support\BrandAssets::documentImage(),
+            'brandOfficial' => \App\Support\BrandAssets::logoPath() !== null,
         ];
     }
 

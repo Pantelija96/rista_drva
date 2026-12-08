@@ -215,15 +215,9 @@
 </div></div></section>
 <section class="ngo-section ">
 <div class="container container-xl-custom">
-<div class="row g-4 align-items-center">
-<div class="col-lg-5">
-<p class="ngo-eyebrow">{{ __('public.support_that_makes_it_happen') }}</p>
-<h2 class="ngo-heading">{{ __('public.together_we_can') }}</h2></div>
-<div class="col-lg-7">
-<div class="ngo-partner"><span>{{ __('public.project_funded_by') }}</span><strong>{{ __('public.dm_drogerie_markt') }}</strong><small>{{ __('public.the_final_wording_and_official_logo_display_await_approval') }}</small></div></div></div>
 <div class="ngo-partner-area">
 <h3>{{ __('public.initiative_partners') }}</h3>
 <p>{{ __('public.companies_organizations_and_local_partners_contributing_to_the_initiative') }}</p>
 <div class="ngo-logo-grid"><span>{{ __('public.space_for_confirmed_partners') }}</span><span>{{ __('public.official_logos_will_be_published_after_approval') }}</span></div></div>
-<div class="ngo-digital">{{ __('public.digital_production_2') }} <a href="https://s2d2.rs" target="_blank" rel="noopener noreferrer">{{ __('public.s2d2') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div></div></section>
+<div class="ngo-digital">{{ __('branding.digital_credit') }} <a href="https://s2d2.rs" target="_blank" rel="noopener noreferrer">{{ __('public.s2d2') }} <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div></div></section>
 @endsection

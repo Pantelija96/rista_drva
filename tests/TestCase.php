@@ -9,7 +9,7 @@ abstract class TestCase extends BaseTestCase
     public function createApplication()
     {
         // Hard guard runs before RefreshDatabase or any test migration can execute.
-        foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'DB_URL' => '', 'MAIL_MAILER' => 'array', 'APP_CONFIG_CACHE' => '/tmp/ecosync-tests-no-cached-config.php'] as $key => $value) {
+        foreach (['APP_ENV' => 'testing', 'DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => ':memory:', 'DB_URL' => '', 'MAIL_MAILER' => 'array', 'ECOSYNC_MAIL_REDIRECT_TO' => '', 'ECOSYNC_LOGO_PATH' => '', 'APP_CONFIG_CACHE' => '/tmp/ecosync-tests-no-cached-config.php'] as $key => $value) {
             putenv($key.'='.$value);
             $_ENV[$key] = $value;
             $_SERVER[$key] = $value;

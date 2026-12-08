@@ -3,7 +3,7 @@
 <div class="border-bottom-light">
 <div class="header-container container container-xl-custom">
 <div class="header-row py-4">
-<div class="header-column"><a class="ngo-brand" href="{{ route('home') }}" aria-label="{{ __('public.ecosync_home') }}"><span class="ngo-logo-placeholder" aria-hidden="true">{{ __('public.e') }}</span><span><strong>{{ __('public.ecosync') }}</strong><small>{{ __('public.zelena_diploma') }}</small><span class="ngo-logo-note">{{ __('public.temporary_mark_awaiting_the_official_logo') }}</span></span></a></div>
+<div class="header-column"><x-brand /></div>
 <div class="header-column justify-content-end ngo-header-right">
 <div class="ngo-header-note"><span>{{ __('public.the_future_is_planted_today_2') }}</span><small>{{ __('public.ecosync_zelena_diploma') }}</small></div><div class="d-none d-lg-flex ngo-header-language">@include('partials.language-switch')</div></div></div></div></div>
 <div class="header-nav-bar z-index-0">

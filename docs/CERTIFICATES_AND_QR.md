@@ -10,7 +10,7 @@ Administrator koristi „Usvajanja stabala” → Sertifikat, odnosno ekran ure�
 
 ## Sadržaj i privatnost
 
-A4 PDF koristi zelenu/krem paletu, postojeću EcoSync biljnu oznaku iz favicon resursa, naziv Zelena diploma i lokalno ugrađene DejaVu fontove sa srpskim latinicnim dijakriticima. Zvanični odobren logotip nije bio dostupan; privremena oznaka nije predstavljena kao novi zvanični logo. Kada organizacija dostavi logo, ažurirajte kontrolisani lokalni brand resurs u servisu.
+A4 PDF koristi zelenu/krem paletu, centralno odabrani EcoSync logo, naziv Zelena diploma i lokalno ugrađene DejaVu fontove sa srpskim latinicnim dijakriticima. Zvanični logo je dostavljen i uključen 29.11.2026; originalni fajl je sačuvan, a prikaz koristi kopiju bez širokih praznih margina.
 
 Dokument sadrži oznaku stabla, vrstu, datum odobrenja, tip usvajanja, školu/generaciju ako postoje, bezbedan javni prikaz staratelja, javni URL, QR, referencu i datum generisanja. Ime prati izbor full_name/initials/anonymous. Email, telefon, interne beleške, interni numerički ID-jevi i tokeni nikada se ne prosleđuju PDF prikazu. Ime škole i naučno ime se ne prevode. Urednički tekst vrste koristi postojeći English prevod ili srpski fallback.
 
@@ -53,3 +53,7 @@ Pokrenite `php artisan config:clear` ili obnovite produkcijski config cache. Pre
 ## Provere
 
 CertificatesQrTest pokriva uslove/status, administratorski i sopstveni pristup, tuđi/istekli/opozvani pristup, privatnost imena i kontakata, stabilnu referencu, ugrađene fontove/A4, oba jezika, nezavisno dekodiranje QR-a, privatnost neobjavljenih stabala i payment toggle. Automatski testovi koriste SQLite :memory: i Mail::fake(), nikada udaljenu bazu ili SMTP. Poppler render i izvlačenje teksta proveravaju dijakritiku, izgled i QR iz stvarnog PDF-a. Rezultati browser/regresionih provera su u E2E_TEST_REPORT.md.
+
+## Centralna zamena logotipa
+
+Brending sada koristi `config/branding.php` i `App\Support\BrandAssets`. Za deployment podesite `ECOSYNC_LOGO_PATH` na lokalni fajl u public/; isti izbor koristiće header/footer, email, PDF sertifikat i QR oznaka. Prazno zadržava dosadašnje privremene oznake. Potpuna procedura i zabrana dm grafike su u BRANDING_REQUIREMENTS.md. PDF/QR ne prikazuju dm logo niti finansijersku karticu; zvanična izjava je u zajedničkom footeru sajta.

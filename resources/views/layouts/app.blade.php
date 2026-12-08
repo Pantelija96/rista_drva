@@ -17,7 +17,7 @@
     @if(View::hasSection('noindex') || request()->is('*staratelj*','*potvrda*','*usvajanje/primljeno*'))<meta name="robots" content="noindex,nofollow">@endif
     <meta property="og:locale" content="{{ app()->getLocale() === 'en' ? 'en_GB' : 'sr_RS' }}">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/favicon.svg') }}">
+    <link rel="icon" href="{{ App\Support\BrandAssets::iconUrl() }}">
 
     {{-- Porto vendor, theme and skin styles --}}
     <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/css/bootstrap.min.css') }}">
